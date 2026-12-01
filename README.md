@@ -1,14 +1,56 @@
 <h1 align="center">
 <img src="https://img.icons8.com/?size=100&id=gW3DjC1I40jY&format=png&color=000000" width="90" alt="MDB"/>
 <br>
-MEDBOX 1.0 — Simulador Virtual 3D
+MEDBOX 1.0 — Projeto acadêmico
 </h1>
 
-Simulador de uma caixa horizontal com quatro compartimentos, relógio, painel LCD e alertas independentes. Gire ou amplie o modelo para explorar os compartimentos vazios e a câmara eletrônica inferior.
+<p align="center">
+<img alt="Estado: protótipo acadêmico" src="https://img.shields.io/badge/estado-prot%C3%B3tipo_acad%C3%AAmico-9b72cf">
+<img alt="Firmware: MicroPython" src="https://img.shields.io/badge/firmware-MicroPython-9b72cf">
+<img alt="Simulador: React e Three.js" src="https://img.shields.io/badge/simulador-React_e_Three.js-9b72cf">
+</p>
 
-## Desenvolvimento
+[Projeto](#projeto) · [Funcionalidades](#funcionalidades) · [Arquitetura](#arquitetura) · [Execução](#execução) · [Repositório](#repositório) · [Limitações](#limitações) · [Autoria](#autoria)
 
-Requer Node.js 22.18 ou superior.
+**[Abrir simulador 3D na Vercel](https://med-box-3-d.vercel.app)** · **[Abrir projeto original no Wokwi](https://wokwi.com/projects/478065039342864385)** · **[Baixar arquivos de impressão](impressao-3d/MEDBOX-STL.zip)**
+
+## Projeto
+
+O MEDBOX 1.0 é um protótipo acadêmico de organizador de medicamentos com quatro compartimentos. O projeto explora como sinalizar qual dose está prevista para determinado horário e registrar a confirmação individual quando mais de uma dose estiver pendente.
+
+O objetivo é integrar sistemas embarcados, fundamentos de Internet das Coisas, eletrônica, desenvolvimento web, computação gráfica 3D, prototipagem e fabricação digital. A versão eletrônica é reproduzível no Wokwi. A versão web permite explorar o fluxo e o modelo interativo no navegador.
+
+## Funcionalidades
+
+- Quatro horários independentes, configuráveis por dígito pelos botões OK, + e −.
+- Relógio, mensagens no LCD, quatro LEDs e alerta sonoro.
+- Fila de confirmação individual pela ordem de configuração e salvamento local dos horários.
+- No navegador, tampas interativas com abertura nominal de 108°, vista da câmara eletrônica, modo de teste e cards de doses.
+- Na fabricação, corpo, bandeja e tampas separados para impressão e montagem.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    R["RTC DS1307 e botões"] --> E["ESP32 central"]
+    E --> S["LCD, buzzer e quatro LEDs"]
+    E --> H["Horários e ordem no arquivo local"]
+    W["Wokwi"] -. simula .-> E
+    V["Simulador web"] --> C["Modelo 3D, relógio e estado no navegador"]
+    F["Arquivos STL"] --> M["Caixa, bandeja e quatro tampas"]
+```
+
+| Área | Tecnologias |
+| --- | --- |
+| Controle e eletrônica | ESP32 DevKit C V4, MicroPython, I²C, DS1307, LCD 16×2, GPIO e PWM |
+| Simulação | Wokwi para o circuito. React, TypeScript e Vite para a aplicação web. Three.js, React Three Fiber e Drei para a cena 3D. |
+| Fabricação | OpenSCAD, arquivos STL e fatiador compatível |
+
+A [arquitetura de hardware](hardware/arquitetura.md) detalha as conexões. Consulte o [comparativo](docs/funcionamento.md) para as diferenças entre o firmware e a versão web.
+
+## Execução
+
+O simulador requer Node.js **22.18 ou superior**. Na raiz do repositório:
 
 ```sh
 npm install
@@ -17,29 +59,28 @@ npm test
 npm run build
 ```
 
-## Controles
+Abra o endereço local informado pelo Vite. Use **Ativar som** para ouvir alertas e **Modo de teste** para avançar até o próximo horário. Segure **OK** por três segundos para configurar uma dose, ajuste cada dígito com **+** e **−** e avance com **OK**. Em operação normal, um toque em **OK** confirma a primeira dose da fila. Clique nas tampas para abri-las e use **Interna** para inspecionar a câmara eletrônica.
 
-- No modo normal, segure **OK** por 3 segundos para entrar no menu. Use **+ / −** para selecionar a dose e toque em **OK** para editar.
-- Em edição, **+ / −** alteram o dígito atual e **OK** avança. Depois do quarto dígito, **OK** salva no navegador.
-- Os horários iniciais são 08:00, 12:00, 18:00 e 22:00. O relógio usa o horário local.
-- **Ativar som** permite que o navegador reproduza o alarme. Os LEDs indicam as doses pendentes. Cada botão **Confirmar dose** encerra o alerta correspondente. Um toque em **OK** no modo normal confirma uma dose pendente. O LCD mostra a primeira dose pendente pela ordem em que os horários foram salvos. Salvar novamente um horário move o compartimento para o fim dessa ordem. Horários sem registro de configuração entram depois, do compartimento 1 ao 4. Os horários e a ordem são salvos juntos no navegador. O LCD confirma a operação por cerca de dois segundos e então mostra a próxima dose pendente e o navegador registra a confirmação para a data da dose.
-- **Modo de teste** pausa o relógio em tempo real para avançar um minuto, uma hora ou até o próximo alerta. Ao sair do modo, o relógio volta ao horário local.
-- Clique nas tampas ou use os botões abaixo do modelo para abri-las individualmente. A vista **Interna** abre a bandeja pela articulação traseira para revelar a câmara inferior sem alterar a posição das tampas.
+Para executar a versão embarcada na simulação eletrônica, siga o [guia Wokwi](wokwi/README.md).
 
-## Câmara eletrônica
+## Repositório
 
-Uma ESP32, um RTC DS1307 e um buzzer ficam abaixo dos compartimentos. O LCD fica à esquerda no painel superior frontal inclinado, com os três botões à direita. Um LED vermelho sob cada tampa indica a dose pendente. Na confirmação pelo OK, apaga apenas o LED da dose confirmada. Os cabos da vista interna representam o chicote de sinais e as ligações comuns.
-
-| Componente | Conexão na ESP32 |
+| Caminho | Conteúdo |
 | --- | --- |
-| LEDs 1–4 | GPIO18, GPIO19, GPIO17, GPIO16 |
-| Buzzer | GPIO25 |
-| OK / + / − | GPIO26 / GPIO32 / GPIO33 |
-| LCD 16×2 e DS1307 (I²C) | SDA GPIO21, SCL GPIO22 |
+| [`src/`](src/) | Simulador 3D e testes |
+| [`firmware/`](firmware/README.md) | Código MicroPython original e descrição |
+| [`wokwi/`](wokwi/README.md) | Diagrama original e projeto reproduzível |
+| [`hardware/`](hardware/arquitetura.md) | [Componentes](hardware/componentes.md), [pinagem](hardware/pinagem.md) e [montagem](hardware/montagem.md) |
+| [`impressao-3d/`](impressao-3d/README.md) | ZIP original e guia de impressão |
+| [`docs/`](docs/documentacao-tecnica.md) | Documentação técnica, [evolução](docs/evolucao-do-projeto.md), [funcionamento](docs/funcionamento.md) e [validação](docs/testes-e-validacao.md) |
+| [`assets/`](assets/README.md) | Espaço para registros visuais reais |
 
-A máquina de estados usa os modos `normal`, `selecionar` e `digito`. As transições seguem a descrição do projeto. Os arquivos do circuito e do firmware do Wokwi não estão no repositório.
+## Limitações
 
+O MEDBOX é um protótipo acadêmico, sem certificação como dispositivo médico. O firmware depende de um RTC ajustado e armazena as confirmações diárias apenas em RAM. As versões operam localmente. Os recortes das peças impressas são provisórios e precisam ser conferidos com os componentes físicos. A malha de visualização do simulador é distinta dos arquivos de fabricação.
 
-## Geometria do simulador
+**Próximas etapas.** Validar o funcionamento em bancada, conferir recortes e folgas com os componentes reais, imprimir uma montagem de teste e registrar os resultados.
 
-O corpo arredondado divide a profundidade em cerca de 72% para os compartimentos e 28% para o painel. As quatro tampas abrem a 108° e a bandeja articula pela parte traseira para expor a eletrônica. Corpo, cavidades, tampas e controles têm geometrias separadas para revisão dimensional. A malha é de visualização. Uma versão para impressão exige reconstrução ou validação das peças no CAD, com espessuras, folgas, tolerâncias e fechamento das malhas.
+## Autoria
+
+Projeto mantido no repositório [RayssaZsilva/MedBox-3D](https://github.com/RayssaZsilva/MedBox-3D). O [projeto eletrônico original](https://wokwi.com/projects/478065039342864385) está referenciado na exportação do Wokwi.
