@@ -1,4 +1,8 @@
-# MEDBOX 1.0 — Simulador Virtual 3D
+<h1 align="center">
+<img src="https://img.icons8.com/?size=100&id=gW3DjC1I40jY&format=png&color=000000" width="90" alt="MDB"/>
+<br>
+MEDBOX 1.0 — Simulador Virtual 3D
+</h1>
 
 Simulador de uma caixa horizontal com quatro compartimentos, relógio, painel LCD e alertas independentes. Gire ou amplie o modelo para explorar os compartimentos vazios e a câmara eletrônica inferior.
 
